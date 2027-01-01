@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import { motion, useScroll, useTransform, useSpring, useReducedMotion } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
 import { SITE_META } from '../data/messages';
 
@@ -12,8 +12,16 @@ export function HeroSection() {
     offset: ['start start', 'end start'],
   });
 
-  const imageY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
-  const textY = useTransform(scrollYProgress, [0, 1], ['0%', '22%']);
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 26,
+    restDelta: 0.001,
+  });
+
+  const imageY = useTransform(smoothProgress, [0, 1], ['0%', '16%']);
+  const imageScale = useTransform(smoothProgress, [0, 1], [1, 1.09]);
+  const textY = useTransform(smoothProgress, [0, 1], ['0%', '26%']);
+  const textOpacity = useTransform(smoothProgress, [0, 0.75], [1, 0.15]);
 
   const scrollToStory = () => {
     document.getElementById('story')?.scrollIntoView({ behavior: 'smooth' });
@@ -25,25 +33,28 @@ export function HeroSection() {
       ref={sectionRef}
       className="relative flex min-h-[100dvh] w-full items-end overflow-hidden bg-[#160D14] pb-16 pt-28 sm:items-center sm:pb-20 sm:pt-32"
     >
-      {/* Full-bleed campaign photograph with subtle parallax */}
+      {/* Full-bleed campaign photograph with physical scroll parallax */}
       <motion.div
-        style={{ y: shouldReduceMotion ? 0 : imageY }}
-        initial={{ scale: shouldReduceMotion ? 1 : 1.07, opacity: 0 }}
+        style={{
+          y: shouldReduceMotion ? 0 : imageY,
+          scale: shouldReduceMotion ? 1 : imageScale,
+        }}
+        initial={{ scale: shouldReduceMotion ? 1 : 1.06, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute inset-0 z-0"
+        transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+        className="absolute inset-0 z-0 will-change-transform"
       >
         <img
           src={SITE_META.heroImage}
           alt={SITE_META.heroImageAlt}
+          decoding="async"
           className="h-full w-full object-cover object-[center_35%] sm:object-[60%_35%]"
         />
-        {/* Cinematic editorial vignettes for text legibility without hiding her face */}
         <div className="absolute inset-0 bg-gradient-to-t from-[#160D14] via-[#160D14]/45 to-[#160D14]/35" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#160D14]/85 via-[#310D20]/35 to-transparent" />
       </motion.div>
 
-      {/* Subtle decorative champagne ring */}
+      {/* Subtle decorative champagne orbit */}
       {!shouldReduceMotion && (
         <motion.div
           aria-hidden="true"
@@ -55,15 +66,18 @@ export function HeroSection() {
 
       {/* Campaign Typography Overlay */}
       <motion.div
-        style={{ y: shouldReduceMotion ? 0 : textY }}
+        style={{
+          y: shouldReduceMotion ? 0 : textY,
+          opacity: shouldReduceMotion ? 1 : textOpacity,
+        }}
         className="relative z-10 mx-auto w-full max-w-6xl px-6 sm:px-10"
       >
         <div className="max-w-2xl">
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="mb-5 inline-flex items-center gap-2.5 rounded-full border border-[#D8B47A]/40 bg-[#160D14]/55 px-4 py-1.5 backdrop-blur-md"
+            transition={{ type: 'spring', stiffness: 240, damping: 26, delay: 0.15 }}
+            className="liquid-glass mb-5 inline-flex items-center gap-2.5 rounded-full px-4 py-1.5"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-[#D8B47A]" aria-hidden="true" />
             <span className="text-xs font-medium tracking-[0.18em] text-[#D8B47A]">
@@ -74,8 +88,8 @@ export function HeroSection() {
           <motion.h1
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.0, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="font-serif text-4xl font-medium leading-[1.08] tracking-tight text-[#FFF7F0] sm:text-6xl md:text-7xl"
+            transition={{ type: 'spring', stiffness: 180, damping: 24, delay: 0.28 }}
+            className="font-serif text-4xl font-medium leading-[1.08] tracking-[-0.02em] text-[#FFF7F0] sm:text-6xl md:text-7xl"
           >
             Today, the universe celebrates{' '}
             <span className="italic text-[#E8A9B8]">YOU.</span>
@@ -84,7 +98,7 @@ export function HeroSection() {
           <motion.p
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.55 }}
+            transition={{ type: 'spring', stiffness: 180, damping: 24, delay: 0.44 }}
             className="mt-5 max-w-md text-base leading-relaxed text-[#FFF7F0]/80 sm:text-lg"
           >
             Every frame, every laugh, and every quiet moment we share—gathered in one place for the woman who means everything to me.
@@ -93,13 +107,13 @@ export function HeroSection() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.9, delay: 0.8 }}
+            transition={{ duration: 0.8, delay: 0.65 }}
             className="mt-8 sm:mt-10"
           >
             <button
               type="button"
               onClick={scrollToStory}
-              className="group inline-flex items-center gap-3 text-xs font-medium tracking-[0.2em] text-[#D8B47A] transition-colors hover:text-[#FFF7F0] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D8B47A]"
+              className="group inline-flex min-h-[44px] cursor-pointer items-center gap-3 text-xs font-medium tracking-[0.2em] text-[#D8B47A] transition-colors hover:text-[#FFF7F0] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D8B47A]"
             >
               <span>BEGIN OUR STORY</span>
               <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-1" />

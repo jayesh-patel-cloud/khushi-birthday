@@ -59,7 +59,7 @@ export function FutureSection() {
             <button
               type="button"
               onClick={scrollToTop}
-              className="inline-flex items-center gap-2 rounded-full border border-[#D8B47A]/35 bg-[#160D14]/70 px-6 py-3 text-xs font-medium tracking-[0.18em] text-[#D8B47A] backdrop-blur-md transition-colors hover:border-[#D8B47A] hover:bg-[#310D20]"
+              className="liquid-glass inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-xs font-medium tracking-[0.18em] text-[#D8B47A] transition-transform active:scale-[0.97] hover:border-[#D8B47A]/70"
             >
               <ArrowUp className="h-3.5 w-3.5" />
               <span>BACK TO THE BEGINNING</span>

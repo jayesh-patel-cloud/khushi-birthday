@@ -19,7 +19,8 @@ export function MusicController({
         onClick={onToggle}
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.4 }}
+        transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.35 }}
+        whileTap={{ scale: 0.95 }}
         aria-label={
           !isAvailable
             ? 'Background music unavailable'
@@ -34,7 +35,7 @@ export function MusicController({
               ? 'Pause music'
               : 'Play music'
         }
-        className="group flex items-center gap-2.5 rounded-full border border-[#D8B47A]/30 bg-[#160D14]/85 px-4 py-2.5 text-xs font-medium tracking-wide text-[#FFF7F0] shadow-[0_8px_30px_rgba(0,0,0,0.45)] backdrop-blur-md transition-colors hover:border-[#D8B47A]/70 hover:bg-[#310D20]/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8B47A]"
+        className="liquid-glass group flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-full px-4 py-2.5 text-xs font-medium tracking-wide text-[#FFF7F0] transition-colors hover:border-[#D8B47A]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D8B47A]"
       >
         <span className="relative flex h-5 w-5 items-center justify-center text-[#D8B47A]">
           <AnimatePresence mode="wait" initial={false}>
@@ -78,10 +79,10 @@ export function MusicController({
         </span>
 
         {isPlaying && isAvailable && (
-          <span className="flex items-end gap-0.5 h-3" aria-hidden="true">
-            <span className="w-0.5 bg-[#D8B47A] rounded-full animate-[pulse_0.9s_ease-in-out_infinite] h-2" />
-            <span className="w-0.5 bg-[#E8A9B8] rounded-full animate-[pulse_1.2s_ease-in-out_infinite_0.2s] h-3" />
-            <span className="w-0.5 bg-[#D8B47A] rounded-full animate-[pulse_1.0s_ease-in-out_infinite_0.4s] h-1.5" />
+          <span className="flex h-3 items-end gap-0.5" aria-hidden="true">
+            <span className="h-2 w-0.5 animate-[pulse_0.9s_ease-in-out_infinite] rounded-full bg-[#D8B47A]" />
+            <span className="h-3 w-0.5 animate-[pulse_1.2s_ease-in-out_infinite_0.2s] rounded-full bg-[#E8A9B8]" />
+            <span className="h-1.5 w-0.5 animate-[pulse_1.0s_ease-in-out_infinite_0.4s] rounded-full bg-[#D8B47A]" />
           </span>
         )}
       </motion.button>

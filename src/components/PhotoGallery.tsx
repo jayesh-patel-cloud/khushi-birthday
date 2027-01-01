@@ -1,11 +1,12 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion, PanInfo } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X, Expand, Pause, Play } from 'lucide-react';
 import { GALLERY_PHOTOS, GalleryPhoto } from '../data/gallery';
 
 export function PhotoGallery() {
   const shouldReduceMotion = useReducedMotion();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [selectedLayoutId, setSelectedLayoutId] = useState<string | null>(null);
   const [isAutoScrolling, setIsAutoScrolling] = useState(true);
   const [isUserInteracting, setIsUserInteracting] = useState(false);
 
@@ -14,15 +15,25 @@ export function PhotoGallery() {
   const selectedPhoto: GalleryPhoto | null =
     selectedIndex !== null ? GALLERY_PHOTOS[selectedIndex] : null;
 
-  const closeLightbox = useCallback(() => setSelectedIndex(null), []);
+  const openPhoto = (index: number, layoutId?: string) => {
+    setSelectedIndex(index);
+    setSelectedLayoutId(layoutId ?? null);
+  };
+
+  const closeLightbox = useCallback(() => {
+    setSelectedIndex(null);
+    setSelectedLayoutId(null);
+  }, []);
 
   const showPrev = useCallback(() => {
+    setSelectedLayoutId(null);
     setSelectedIndex((prev) =>
       prev === null ? null : (prev - 1 + GALLERY_PHOTOS.length) % GALLERY_PHOTOS.length
     );
   }, []);
 
   const showNext = useCallback(() => {
+    setSelectedLayoutId(null);
     setSelectedIndex((prev) =>
       prev === null ? null : (prev + 1) % GALLERY_PHOTOS.length
     );
@@ -61,7 +72,12 @@ export function PhotoGallery() {
     touchStartX.current = null;
   };
 
-  // Row 1: right-to-left | Row 2: offset/reversed order, left-to-right
+  const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (info.offset.y > 95 || info.velocity.y > 500) {
+      closeLightbox();
+    }
+  };
+
   const rowOnePhotos = [...GALLERY_PHOTOS, ...GALLERY_PHOTOS];
   const rowTwoBase = [...GALLERY_PHOTOS].reverse();
   const rowTwoPhotos = [...rowTwoBase, ...rowTwoBase];
@@ -76,28 +92,28 @@ export function PhotoGallery() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.8 }}
+          transition={{ type: 'spring', stiffness: 200, damping: 26 }}
           className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
         >
           <div>
             <p className="text-xs font-medium tracking-[0.22em] text-[#D8B47A]">
               A GALLERY OF YOU
             </p>
-            <h2 className="mt-3 font-serif text-3xl font-medium text-[#FFF7F0] sm:text-5xl">
+            <h2 className="mt-3 font-serif text-3xl font-medium tracking-[-0.015em] text-[#FFF7F0] sm:text-5xl">
               Frames I never get tired of.
             </h2>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
             <p className="max-w-xs text-sm leading-relaxed text-[#FFF7F0]/65">
-              Tap or hold any frame to pause—tap to open full screen.
+              Tap or hold any frame to pause—tap to expand cleanly.
             </p>
             {!shouldReduceMotion && (
               <button
                 type="button"
                 onClick={() => setIsAutoScrolling((v) => !v)}
                 aria-label={isAutoScrolling ? 'Pause auto-scrolling reel' : 'Resume auto-scrolling reel'}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#D8B47A]/35 bg-[#310D20]/60 px-4 py-2 text-xs font-medium tracking-[0.14em] text-[#D8B47A] transition-colors hover:border-[#D8B47A] hover:bg-[#681C38]/70"
+                className="liquid-glass inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-medium tracking-[0.14em] text-[#D8B47A] transition-transform active:scale-[0.96] hover:border-[#D8B47A]/60"
               >
                 {isAutoScrolling ? (
                   <>
@@ -124,7 +140,6 @@ export function PhotoGallery() {
         onTouchStart={() => setIsUserInteracting(true)}
         onTouchEnd={() => setIsUserInteracting(false)}
       >
-        {/* Soft edge fades */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#160D14] to-transparent sm:w-20"
@@ -142,9 +157,9 @@ export function PhotoGallery() {
               <button
                 key={`row1-${photo.id}-${idx}`}
                 type="button"
-                onClick={() => setSelectedIndex(realIndex)}
+                onClick={() => openPhoto(realIndex)}
                 aria-label={`Open photo: ${photo.alt}`}
-                className="group relative w-[58vw] shrink-0 overflow-hidden rounded-2xl border border-[#D8B47A]/20 bg-[#310D20]/35 text-left shadow-[0_14px_40px_rgba(0,0,0,0.45)] transition-colors hover:border-[#D8B47A]/55 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D8B47A] sm:w-[260px] md:w-[300px]"
+                className="group relative w-[58vw] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[#D8B47A]/20 bg-[#310D20]/35 text-left shadow-[0_14px_40px_rgba(0,0,0,0.45)] transition-colors hover:border-[#D8B47A]/55 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D8B47A] sm:w-[260px] md:w-[300px]"
               >
                 <div className="relative aspect-[3/4] w-full overflow-hidden">
                   <img
@@ -178,9 +193,9 @@ export function PhotoGallery() {
               <button
                 key={`row2-${photo.id}-${idx}`}
                 type="button"
-                onClick={() => setSelectedIndex(realIndex >= 0 ? realIndex : 0)}
+                onClick={() => openPhoto(realIndex >= 0 ? realIndex : 0)}
                 aria-label={`Open photo: ${photo.alt}`}
-                className="group relative w-[58vw] shrink-0 overflow-hidden rounded-2xl border border-[#D8B47A]/20 bg-[#310D20]/35 text-left shadow-[0_14px_40px_rgba(0,0,0,0.45)] transition-colors hover:border-[#D8B47A]/55 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D8B47A] sm:w-[260px] md:w-[300px]"
+                className="group relative w-[58vw] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[#D8B47A]/20 bg-[#310D20]/35 text-left shadow-[0_14px_40px_rgba(0,0,0,0.45)] transition-colors hover:border-[#D8B47A]/55 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D8B47A] sm:w-[260px] md:w-[300px]"
               >
                 <div className="relative aspect-[3/4] w-full overflow-hidden">
                   <img
@@ -207,60 +222,64 @@ export function PhotoGallery() {
         </div>
       </div>
 
-      {/* Editorial Masonry Grid */}
+      {/* Editorial Masonry Grid with Shared-Element layoutId Morph */}
       <div className="mx-auto max-w-6xl px-5 sm:px-10">
         <div className="mt-10 columns-2 gap-3.5 space-y-3.5 sm:mt-14 sm:columns-2 sm:gap-5 sm:space-y-5 lg:columns-3 lg:gap-6 lg:space-y-6">
-          {GALLERY_PHOTOS.map((photo, index) => (
-            <motion.button
-              key={photo.id}
-              type="button"
-              onClick={() => setSelectedIndex(index)}
-              initial={{ opacity: 0, y: 22 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.7, delay: (index % 3) * 0.08 }}
-              aria-label={`View photo: ${photo.alt}`}
-              className="group relative block w-full break-inside-avoid overflow-hidden rounded-2xl border border-[#D8B47A]/15 bg-[#310D20]/30 text-left shadow-[0_14px_40px_rgba(0,0,0,0.4)] transition-all duration-300 hover:border-[#D8B47A]/45 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D8B47A]"
-            >
-              <div
-                className={`relative w-full overflow-hidden ${
-                  photo.orientation === 'landscape' ? 'aspect-[4/3]' : 'aspect-[3/4]'
-                }`}
+          {GALLERY_PHOTOS.map((photo, index) => {
+            const cardLayoutId = `gallery-card-${photo.id}`;
+            return (
+              <motion.button
+                key={photo.id}
+                type="button"
+                layoutId={shouldReduceMotion ? undefined : cardLayoutId}
+                onClick={() => openPhoto(index, cardLayoutId)}
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ type: 'spring', stiffness: 210, damping: 24, delay: (index % 3) * 0.05 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+                aria-label={`View photo: ${photo.alt}`}
+                className="group relative block w-full break-inside-avoid cursor-pointer overflow-hidden rounded-2xl border border-[#D8B47A]/15 bg-[#310D20]/30 text-left shadow-[0_14px_40px_rgba(0,0,0,0.4)] transition-colors duration-300 hover:border-[#D8B47A]/45 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D8B47A]"
               >
-                <img
-                  src={photo.src}
-                  alt={photo.alt}
-                  loading="lazy"
-                  decoding="async"
-                  style={{ objectPosition: photo.objectPosition ?? 'center 25%' }}
-                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                />
-
-                {/* Subtle bottom gradient + hover expand cue */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#160D14]/90 via-[#160D14]/15 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-95" />
-
-                <span
-                  aria-hidden="true"
-                  className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-[#FFF7F0]/20 bg-[#160D14]/55 text-[#FFF7F0] opacity-0 backdrop-blur-md transition-all duration-300 group-hover:opacity-100 sm:right-3.5 sm:top-3.5 sm:h-9 sm:w-9"
+                <div
+                  className={`relative w-full overflow-hidden ${
+                    photo.orientation === 'landscape' ? 'aspect-[4/3]' : 'aspect-[3/4]'
+                  }`}
                 >
-                  <Expand className="h-4 w-4" />
-                </span>
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    loading="lazy"
+                    decoding="async"
+                    style={{ objectPosition: photo.objectPosition ?? 'center 25%' }}
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
 
-                <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5">
-                  <span className="text-[10px] font-medium tracking-[0.16em] text-[#D8B47A] sm:text-[11px] sm:tracking-[0.18em]">
-                    {photo.subtitle}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#160D14]/90 via-[#160D14]/15 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-95" />
+
+                  <span
+                    aria-hidden="true"
+                    className="liquid-glass absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-[#FFF7F0] opacity-0 transition-all duration-300 group-hover:opacity-100 sm:right-3.5 sm:top-3.5 sm:h-9 sm:w-9"
+                  >
+                    <Expand className="h-4 w-4" />
                   </span>
-                  <p className="mt-1 line-clamp-2 font-serif text-sm leading-snug text-[#FFF7F0] sm:text-lg">
-                    {photo.caption}
-                  </p>
+
+                  <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5">
+                    <span className="text-[10px] font-medium tracking-[0.16em] text-[#D8B47A] sm:text-[11px] sm:tracking-[0.18em]">
+                      {photo.subtitle}
+                    </span>
+                    <p className="mt-1 line-clamp-2 font-serif text-sm leading-snug text-[#FFF7F0] sm:text-lg">
+                      {photo.caption}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </motion.button>
-          ))}
+              </motion.button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Immersive Full-Screen Lightbox */}
+      {/* Physical Shared-Element & Drag-to-Dismiss Lightbox */}
       <AnimatePresence>
         {selectedPhoto && selectedIndex !== null && (
           <motion.div
@@ -274,27 +293,27 @@ export function PhotoGallery() {
             onClick={closeLightbox}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#160D14]/95 p-4 backdrop-blur-xl sm:p-8"
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#160D14]/92 p-4 backdrop-blur-2xl sm:p-8"
           >
             {/* Top bar */}
             <div
               onClick={(e) => e.stopPropagation()}
               className="flex w-full max-w-5xl items-center justify-between pb-3 text-xs tracking-[0.2em] text-[#D8B47A]"
             >
-              <span>
+              <span className="tabular-nums">
                 {selectedIndex + 1} / {GALLERY_PHOTOS.length} — {selectedPhoto.subtitle}
               </span>
               <button
                 type="button"
                 onClick={closeLightbox}
                 aria-label="Close lightbox"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#D8B47A]/30 bg-[#310D20]/60 text-[#FFF7F0] transition-colors hover:border-[#D8B47A] hover:bg-[#681C38]"
+                className="liquid-glass flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[#FFF7F0] transition-transform active:scale-95 hover:border-[#D8B47A]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            {/* Image stage */}
+            {/* Image stage with vertical drag-to-dismiss */}
             <div
               onClick={(e) => e.stopPropagation()}
               className="relative flex w-full max-w-5xl flex-1 items-center justify-center overflow-hidden"
@@ -303,27 +322,35 @@ export function PhotoGallery() {
                 type="button"
                 onClick={showPrev}
                 aria-label="Previous photograph"
-                className="absolute left-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-[#FFF7F0]/20 bg-[#160D14]/70 text-[#FFF7F0] backdrop-blur-md transition-colors hover:border-[#D8B47A] hover:text-[#D8B47A] sm:left-4"
+                className="liquid-glass absolute left-2 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[#FFF7F0] transition-transform active:scale-95 hover:text-[#D8B47A] sm:left-4"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
 
               <motion.img
                 key={selectedPhoto.id}
+                layoutId={
+                  !shouldReduceMotion && selectedLayoutId ? selectedLayoutId : undefined
+                }
+                drag={shouldReduceMotion ? false : 'y'}
+                dragDirectionLock
+                dragConstraints={{ top: 0, bottom: 0 }}
+                dragElastic={0.35}
+                onDragEnd={handleDragEnd}
                 src={selectedPhoto.src}
                 alt={selectedPhoto.alt}
-                initial={{ opacity: 0.4, scale: 0.97 }}
+                initial={{ opacity: 0.4, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0.4, scale: 0.97 }}
-                transition={{ duration: 0.25 }}
-                className="max-h-[72dvh] max-w-full rounded-xl object-contain shadow-[0_24px_70px_rgba(0,0,0,0.65)]"
+                exit={{ opacity: 0.4, scale: 0.96 }}
+                transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+                className="max-h-[72dvh] max-w-full cursor-grab rounded-xl object-contain shadow-[0_24px_70px_rgba(0,0,0,0.65)] active:cursor-grabbing"
               />
 
               <button
                 type="button"
                 onClick={showNext}
                 aria-label="Next photograph"
-                className="absolute right-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-[#FFF7F0]/20 bg-[#160D14]/70 text-[#FFF7F0] backdrop-blur-md transition-colors hover:border-[#D8B47A] hover:text-[#D8B47A] sm:right-4"
+                className="liquid-glass absolute right-2 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[#FFF7F0] transition-transform active:scale-95 hover:text-[#D8B47A] sm:right-4"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
@@ -338,7 +365,7 @@ export function PhotoGallery() {
                 {selectedPhoto.caption}
               </p>
               <p className="mt-1.5 text-xs text-[#E8A9B8]/65 sm:hidden">
-                Swipe left or right to browse
+                Swipe left/right to browse • Pull down to close
               </p>
             </div>
           </motion.div>
