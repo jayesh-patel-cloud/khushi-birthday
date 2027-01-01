@@ -15,7 +15,7 @@ export interface GalleryPhoto {
 export const GALLERY_PHOTOS: GalleryPhoto[] = [
   {
     id: 'waterfall-smile',
-    src: 'assets/photos/waterfall-portrait.jpg',
+    src: 'assets/photos/waterfall-portrait.webp',
     alt: 'Khushi smiling back over her shoulder by a waterfall',
     caption: 'Pure radiance, wild water, and the smile that steals every room.',
     subtitle: 'Nature & Grace',
@@ -24,7 +24,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   },
   {
     id: 'pink-peace',
-    src: 'assets/photos/pink-peace-portrait.jpg',
+    src: 'assets/photos/pink-peace-portrait.webp',
     alt: 'Khushi in a pink embroidered suit flashing peace signs',
     caption: 'Unfiltered joy—my favourite kind of sunshine.',
     subtitle: 'Radiant Joy',
@@ -33,7 +33,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   },
   {
     id: 'temple-golden',
-    src: 'assets/photos/temple-golden-hour.jpg',
+    src: 'assets/photos/temple-golden-hour.webp',
     alt: 'Couple portrait bathed in warm golden-hour sunlight',
     caption: 'Golden light suits us, especially when you are standing next to me.',
     subtitle: 'Golden Hour',
@@ -42,7 +42,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   },
   {
     id: 'outdoor-walk',
-    src: 'assets/photos/outdoor-walk-wide.jpg',
+    src: 'assets/photos/outdoor-walk-wide.webp',
     alt: 'Outdoor walk selfie with Khushi smiling in the background',
     caption: 'Even a few steps behind, you still light up the whole frame.',
     subtitle: 'Everyday Magic',
@@ -51,7 +51,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   },
   {
     id: 'vintage-portrait',
-    src: 'assets/photos/vintage-studio.jpg',
+    src: 'assets/photos/vintage-studio.webp',
     alt: 'Timeless retro studio portrait of us together',
     caption: 'In any era, in any lifetime—it would still be you.',
     subtitle: 'Timeless',
@@ -60,7 +60,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   },
   {
     id: 'car-selfie',
-    src: 'assets/photos/car-selfie-wide.jpg',
+    src: 'assets/photos/car-selfie-wide.webp',
     alt: 'Bright outdoor selfie together beside the car',
     caption: 'Ready for the road, smiling before the drive even begins.',
     subtitle: 'On The Move',
@@ -69,7 +69,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   },
   {
     id: 'mirror-tradition',
-    src: 'assets/photos/mirror-traditional.jpg',
+    src: 'assets/photos/mirror-traditional.webp',
     alt: 'Mirror selfie in festive traditional attire',
     caption: 'A quiet pause in the mirror—my favourite kind of warmth.',
     subtitle: 'Together',
@@ -78,7 +78,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   },
   {
     id: 'intimate-warmth',
-    src: 'assets/photos/intimate-closeup.jpg',
+    src: 'assets/photos/intimate-closeup.webp',
     alt: 'Soft close-up selfie with warm smiles',
     caption: 'The gentlest calm in the middle of a busy world.',
     subtitle: 'Close to Heart',
@@ -87,7 +87,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
   },
   {
     id: 'playful-expression',
-    src: 'assets/photos/playful-scrunch.jpg',
+    src: 'assets/photos/playful-scrunch.webp',
     alt: 'Playful close-up selfie with Khushi scrunching her nose',
     caption: 'The little expressions that make me fall for you all over again.',
     subtitle: 'Playful Spirit',

@@ -8,11 +8,11 @@ export interface LoveNote {
 export const SITE_META = {
   recipientName: 'Khushi',
   birthdayLabel: 'A Celebration of You',
-  heroImage: 'assets/photos/waterfall-portrait.jpg',
+  heroImage: 'assets/photos/waterfall-portrait.webp',
   heroImageAlt: 'Khushi smiling over her shoulder beside a waterfall',
-  futureImage: 'assets/photos/temple-golden-hour.jpg',
+  futureImage: 'assets/photos/temple-golden-hour.webp',
   futureImageAlt: 'Golden-hour portrait of us together',
-  introTextureImage: 'assets/photos/pink-peace-portrait.jpg',
+  introTextureImage: 'assets/photos/pink-peace-portrait.webp',
   audioSrc: 'assets/audio/birthday-song.mp3',
 };
 
