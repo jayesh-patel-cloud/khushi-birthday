@@ -39,7 +39,7 @@ export function Navigation({ activeSection }: NavigationProps) {
           KHUSHI
         </button>
 
-        <span className="pointer-events-none hidden rounded-full border border-[#D8B47A]/25 bg-[#160D14]/60 px-3.5 py-1 text-[11px] tracking-[0.18em] text-[#D8B47A] backdrop-blur-md sm:inline-block">
+        <span className="pointer-events-none inline-block rounded-full border border-[#D8B47A]/25 bg-[#160D14]/65 px-3 py-1 text-[10px] tracking-[0.16em] text-[#D8B47A] backdrop-blur-md sm:px-3.5 sm:text-[11px] sm:tracking-[0.18em]">
           {SECTIONS.find((s) => s.id === activeSection)?.label ?? 'Celebration'}
         </span>
       </header>

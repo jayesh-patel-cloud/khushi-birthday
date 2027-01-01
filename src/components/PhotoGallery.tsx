@@ -1,10 +1,14 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, X, Expand } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { ChevronLeft, ChevronRight, X, Expand, Pause, Play } from 'lucide-react';
 import { GALLERY_PHOTOS, GalleryPhoto } from '../data/gallery';
 
 export function PhotoGallery() {
+  const shouldReduceMotion = useReducedMotion();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [isAutoScrolling, setIsAutoScrolling] = useState(true);
+  const [isUserInteracting, setIsUserInteracting] = useState(false);
+
   const touchStartX = useRef<number | null>(null);
 
   const selectedPhoto: GalleryPhoto | null =
@@ -57,8 +61,15 @@ export function PhotoGallery() {
     touchStartX.current = null;
   };
 
+  // Row 1: right-to-left | Row 2: offset/reversed order, left-to-right
+  const rowOnePhotos = [...GALLERY_PHOTOS, ...GALLERY_PHOTOS];
+  const rowTwoBase = [...GALLERY_PHOTOS].reverse();
+  const rowTwoPhotos = [...rowTwoBase, ...rowTwoBase];
+  const isPaused =
+    !isAutoScrolling || isUserInteracting || selectedIndex !== null || !!shouldReduceMotion;
+
   return (
-    <section id="gallery" className="relative bg-[#160D14] py-24 sm:py-32">
+    <section id="gallery" className="relative bg-[#160D14] py-20 sm:py-32">
       <div className="mx-auto max-w-6xl px-5 sm:px-10">
         {/* Heading */}
         <motion.div
@@ -76,13 +87,129 @@ export function PhotoGallery() {
               Frames I never get tired of.
             </h2>
           </div>
-          <p className="max-w-xs text-sm leading-relaxed text-[#FFF7F0]/65">
-            Tap any photograph to open it full screen and read the note behind the moment.
-          </p>
-        </motion.div>
 
-        {/* Asymmetric Editorial Masonry using CSS columns */}
-        <div className="mt-12 columns-1 gap-5 space-y-5 sm:mt-16 sm:columns-2 lg:columns-3 lg:gap-6 lg:space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+            <p className="max-w-xs text-sm leading-relaxed text-[#FFF7F0]/65">
+              Tap or hold any frame to pause—tap to open full screen.
+            </p>
+            {!shouldReduceMotion && (
+              <button
+                type="button"
+                onClick={() => setIsAutoScrolling((v) => !v)}
+                aria-label={isAutoScrolling ? 'Pause auto-scrolling reel' : 'Resume auto-scrolling reel'}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#D8B47A]/35 bg-[#310D20]/60 px-4 py-2 text-xs font-medium tracking-[0.14em] text-[#D8B47A] transition-colors hover:border-[#D8B47A] hover:bg-[#681C38]/70"
+              >
+                {isAutoScrolling ? (
+                  <>
+                    <Pause className="h-3.5 w-3.5" />
+                    <span>PAUSE REEL</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-3.5 w-3.5" />
+                    <span>AUTO SCROLL</span>
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+        </motion.div>
+      </div>
+
+      {/* GPU-Accelerated Multi-Row Auto-Scrolling Reels */}
+      <div
+        className="relative mt-10 space-y-4 overflow-hidden sm:mt-14 sm:space-y-6"
+        onMouseEnter={() => setIsUserInteracting(true)}
+        onMouseLeave={() => setIsUserInteracting(false)}
+        onTouchStart={() => setIsUserInteracting(true)}
+        onTouchEnd={() => setIsUserInteracting(false)}
+      >
+        {/* Soft edge fades */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#160D14] to-transparent sm:w-20"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#160D14] to-transparent sm:w-20"
+        />
+
+        {/* Row 1: Right to Left */}
+        <div className={`animate-marquee gap-4 px-2 sm:gap-6 ${isPaused ? 'is-paused' : ''}`}>
+          {rowOnePhotos.map((photo, idx) => {
+            const realIndex = idx % GALLERY_PHOTOS.length;
+            return (
+              <button
+                key={`row1-${photo.id}-${idx}`}
+                type="button"
+                onClick={() => setSelectedIndex(realIndex)}
+                aria-label={`Open photo: ${photo.alt}`}
+                className="group relative w-[58vw] shrink-0 overflow-hidden rounded-2xl border border-[#D8B47A]/20 bg-[#310D20]/35 text-left shadow-[0_14px_40px_rgba(0,0,0,0.45)] transition-colors hover:border-[#D8B47A]/55 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D8B47A] sm:w-[260px] md:w-[300px]"
+              >
+                <div className="relative aspect-[3/4] w-full overflow-hidden">
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    loading={idx < 5 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    style={{ objectPosition: photo.objectPosition ?? 'center 25%' }}
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#160D14]/90 via-[#160D14]/15 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5">
+                    <span className="text-[10px] font-medium tracking-[0.18em] text-[#D8B47A] sm:text-[11px]">
+                      {photo.subtitle}
+                    </span>
+                    <p className="mt-1 line-clamp-2 font-serif text-sm leading-snug text-[#FFF7F0] sm:text-lg">
+                      {photo.caption}
+                    </p>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Row 2: Left to Right */}
+        <div className={`animate-marquee-reverse gap-4 px-2 sm:gap-6 ${isPaused ? 'is-paused' : ''}`}>
+          {rowTwoPhotos.map((photo, idx) => {
+            const realIndex = GALLERY_PHOTOS.findIndex((p) => p.id === photo.id);
+            return (
+              <button
+                key={`row2-${photo.id}-${idx}`}
+                type="button"
+                onClick={() => setSelectedIndex(realIndex >= 0 ? realIndex : 0)}
+                aria-label={`Open photo: ${photo.alt}`}
+                className="group relative w-[58vw] shrink-0 overflow-hidden rounded-2xl border border-[#D8B47A]/20 bg-[#310D20]/35 text-left shadow-[0_14px_40px_rgba(0,0,0,0.45)] transition-colors hover:border-[#D8B47A]/55 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D8B47A] sm:w-[260px] md:w-[300px]"
+              >
+                <div className="relative aspect-[3/4] w-full overflow-hidden">
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    loading={idx < 5 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    style={{ objectPosition: photo.objectPosition ?? 'center 25%' }}
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#160D14]/90 via-[#160D14]/15 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5">
+                    <span className="text-[10px] font-medium tracking-[0.18em] text-[#D8B47A] sm:text-[11px]">
+                      {photo.subtitle}
+                    </span>
+                    <p className="mt-1 line-clamp-2 font-serif text-sm leading-snug text-[#FFF7F0] sm:text-lg">
+                      {photo.caption}
+                    </p>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Editorial Masonry Grid */}
+      <div className="mx-auto max-w-6xl px-5 sm:px-10">
+        <div className="mt-10 columns-2 gap-3.5 space-y-3.5 sm:mt-14 sm:columns-2 sm:gap-5 sm:space-y-5 lg:columns-3 lg:gap-6 lg:space-y-6">
           {GALLERY_PHOTOS.map((photo, index) => (
             <motion.button
               key={photo.id}
@@ -104,6 +231,7 @@ export function PhotoGallery() {
                   src={photo.src}
                   alt={photo.alt}
                   loading="lazy"
+                  decoding="async"
                   style={{ objectPosition: photo.objectPosition ?? 'center 25%' }}
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                 />
@@ -113,16 +241,16 @@ export function PhotoGallery() {
 
                 <span
                   aria-hidden="true"
-                  className="absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-full border border-[#FFF7F0]/20 bg-[#160D14]/55 text-[#FFF7F0] opacity-0 backdrop-blur-md transition-all duration-300 group-hover:opacity-100"
+                  className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-[#FFF7F0]/20 bg-[#160D14]/55 text-[#FFF7F0] opacity-0 backdrop-blur-md transition-all duration-300 group-hover:opacity-100 sm:right-3.5 sm:top-3.5 sm:h-9 sm:w-9"
                 >
                   <Expand className="h-4 w-4" />
                 </span>
 
-                <div className="absolute inset-x-0 bottom-0 p-5">
-                  <span className="text-[11px] font-medium tracking-[0.18em] text-[#D8B47A]">
+                <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5">
+                  <span className="text-[10px] font-medium tracking-[0.16em] text-[#D8B47A] sm:text-[11px] sm:tracking-[0.18em]">
                     {photo.subtitle}
                   </span>
-                  <p className="mt-1 line-clamp-2 font-serif text-lg leading-snug text-[#FFF7F0]">
+                  <p className="mt-1 line-clamp-2 font-serif text-sm leading-snug text-[#FFF7F0] sm:text-lg">
                     {photo.caption}
                   </p>
                 </div>
@@ -160,7 +288,7 @@ export function PhotoGallery() {
                 type="button"
                 onClick={closeLightbox}
                 aria-label="Close lightbox"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D8B47A]/30 bg-[#310D20]/60 text-[#FFF7F0] transition-colors hover:border-[#D8B47A] hover:bg-[#681C38]"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#D8B47A]/30 bg-[#310D20]/60 text-[#FFF7F0] transition-colors hover:border-[#D8B47A] hover:bg-[#681C38]"
               >
                 <X className="h-5 w-5" />
               </button>
