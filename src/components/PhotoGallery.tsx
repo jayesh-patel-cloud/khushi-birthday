@@ -78,9 +78,28 @@ export function PhotoGallery() {
     }
   };
 
-  const rowOnePhotos = [...GALLERY_PHOTOS, ...GALLERY_PHOTOS];
-  const rowTwoBase = [...GALLERY_PHOTOS].reverse();
-  const rowTwoPhotos = [...rowTwoBase, ...rowTwoBase];
+  const marqueeRows = [
+    {
+      id: 'row-1',
+      className: 'animate-marquee',
+      items: GALLERY_PHOTOS.filter((_, i) => i % 4 === 0),
+    },
+    {
+      id: 'row-2',
+      className: 'animate-marquee-reverse',
+      items: GALLERY_PHOTOS.filter((_, i) => i % 4 === 1),
+    },
+    {
+      id: 'row-3',
+      className: 'animate-marquee-fast',
+      items: GALLERY_PHOTOS.filter((_, i) => i % 4 === 2),
+    },
+    {
+      id: 'row-4',
+      className: 'animate-marquee-reverse-fast',
+      items: GALLERY_PHOTOS.filter((_, i) => i % 4 === 3),
+    },
+  ];
   const isPaused =
     !isAutoScrolling || isUserInteracting || selectedIndex !== null || !!shouldReduceMotion;
 
@@ -132,9 +151,9 @@ export function PhotoGallery() {
         </motion.div>
       </div>
 
-      {/* GPU-Accelerated Multi-Row Auto-Scrolling Reels */}
+      {/* GPU-Accelerated 4-Row Alternating Auto-Scrolling Reels */}
       <div
-        className="relative mt-10 space-y-4 overflow-hidden sm:mt-14 sm:space-y-6"
+        className="relative mt-10 space-y-3.5 overflow-hidden sm:mt-14 sm:space-y-5"
         onMouseEnter={() => setIsUserInteracting(true)}
         onMouseLeave={() => setIsUserInteracting(false)}
         onTouchStart={() => setIsUserInteracting(true)}
@@ -149,77 +168,48 @@ export function PhotoGallery() {
           className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#160D14] to-transparent sm:w-20"
         />
 
-        {/* Row 1: Right to Left */}
-        <div className={`animate-marquee gap-4 px-2 sm:gap-6 ${isPaused ? 'is-paused' : ''}`}>
-          {rowOnePhotos.map((photo, idx) => {
-            const realIndex = idx % GALLERY_PHOTOS.length;
-            return (
-              <button
-                key={`row1-${photo.id}-${idx}`}
-                type="button"
-                onClick={() => openPhoto(realIndex)}
-                aria-label={`Open photo: ${photo.alt}`}
-                className="group relative w-[58vw] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[#D8B47A]/20 bg-[#310D20]/35 text-left shadow-[0_14px_40px_rgba(0,0,0,0.45)] transition-colors hover:border-[#D8B47A]/55 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D8B47A] sm:w-[260px] md:w-[300px]"
-              >
-                <div className="relative aspect-[3/4] w-full overflow-hidden">
-                  <img
-                    src={photo.src}
-                    alt={photo.alt}
-                    loading={idx < 5 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    style={{ objectPosition: photo.objectPosition ?? 'center 25%' }}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#160D14]/90 via-[#160D14]/15 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5">
-                    <span className="text-[10px] font-medium tracking-[0.18em] text-[#D8B47A] sm:text-[11px]">
-                      {photo.subtitle}
-                    </span>
-                    <p className="mt-1 line-clamp-2 font-serif text-sm leading-snug text-[#FFF7F0] sm:text-lg">
-                      {photo.caption}
-                    </p>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Row 2: Left to Right */}
-        <div className={`animate-marquee-reverse gap-4 px-2 sm:gap-6 ${isPaused ? 'is-paused' : ''}`}>
-          {rowTwoPhotos.map((photo, idx) => {
-            const realIndex = GALLERY_PHOTOS.findIndex((p) => p.id === photo.id);
-            return (
-              <button
-                key={`row2-${photo.id}-${idx}`}
-                type="button"
-                onClick={() => openPhoto(realIndex >= 0 ? realIndex : 0)}
-                aria-label={`Open photo: ${photo.alt}`}
-                className="group relative w-[58vw] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[#D8B47A]/20 bg-[#310D20]/35 text-left shadow-[0_14px_40px_rgba(0,0,0,0.45)] transition-colors hover:border-[#D8B47A]/55 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D8B47A] sm:w-[260px] md:w-[300px]"
-              >
-                <div className="relative aspect-[3/4] w-full overflow-hidden">
-                  <img
-                    src={photo.src}
-                    alt={photo.alt}
-                    loading={idx < 5 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    style={{ objectPosition: photo.objectPosition ?? 'center 25%' }}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#160D14]/90 via-[#160D14]/15 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5">
-                    <span className="text-[10px] font-medium tracking-[0.18em] text-[#D8B47A] sm:text-[11px]">
-                      {photo.subtitle}
-                    </span>
-                    <p className="mt-1 line-clamp-2 font-serif text-sm leading-snug text-[#FFF7F0] sm:text-lg">
-                      {photo.caption}
-                    </p>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+        {marqueeRows.map((row, rowIdx) => {
+          const looped = [...row.items, ...row.items];
+          return (
+            <div
+              key={row.id}
+              className={`${row.className} gap-3.5 px-2 sm:gap-5 ${isPaused ? 'is-paused' : ''}`}
+            >
+              {looped.map((photo, idx) => {
+                const realIndex = GALLERY_PHOTOS.findIndex((p) => p.id === photo.id);
+                return (
+                  <button
+                    key={`${row.id}-${photo.id}-${idx}`}
+                    type="button"
+                    onClick={() => openPhoto(realIndex >= 0 ? realIndex : 0)}
+                    aria-label={`Open photo: ${photo.alt}`}
+                    className="group relative w-[44vw] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-[#D8B47A]/20 bg-[#310D20]/35 text-left shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-colors hover:border-[#D8B47A]/55 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D8B47A] sm:w-[220px] md:w-[250px]"
+                  >
+                    <div className="relative aspect-[3/4] w-full overflow-hidden">
+                      <img
+                        src={photo.src}
+                        alt={photo.alt}
+                        loading={rowIdx < 2 && idx < 4 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        style={{ objectPosition: photo.objectPosition ?? 'center 25%' }}
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#160D14]/90 via-[#160D14]/15 to-transparent" />
+                      <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
+                        <span className="text-[9px] font-medium tracking-[0.16em] text-[#D8B47A] sm:text-[11px]">
+                          {photo.subtitle}
+                        </span>
+                        <p className="mt-0.5 line-clamp-2 font-serif text-xs leading-snug text-[#FFF7F0] sm:text-base">
+                          {photo.caption}
+                        </p>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          );
+        })}
       </div>
 
       {/* Editorial Masonry Grid with Shared-Element layoutId Morph */}
