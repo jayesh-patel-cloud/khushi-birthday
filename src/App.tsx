@@ -17,7 +17,7 @@ import { SITE_META } from './data/messages';
 export function App() {
   const [entered, setEntered] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [audioAvailable, setAudioAvailable] = useState(false);
+  const [audioAvailable, setAudioAvailable] = useState(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const activeSection = useActiveSection(entered);
@@ -25,7 +25,8 @@ export function App() {
   useEffect(() => {
     const audio = new Audio(SITE_META.audioSrc);
     audio.loop = true;
-    audio.volume = 0.45;
+    audio.preload = 'auto';
+    audio.volume = 0.5;
 
     const handleCanPlay = () => setAudioAvailable(true);
     const handleError = () => {
@@ -33,31 +34,35 @@ export function App() {
       setIsPlaying(false);
     };
 
-    audio.addEventListener('canplaythrough', handleCanPlay);
+    audio.addEventListener('canplay', handleCanPlay);
     audio.addEventListener('error', handleError);
     audioRef.current = audio;
 
     return () => {
       audio.pause();
-      audio.removeEventListener('canplaythrough', handleCanPlay);
+      audio.removeEventListener('canplay', handleCanPlay);
       audio.removeEventListener('error', handleError);
     };
   }, []);
 
   const handleEnterWorld = useCallback(() => {
     setEntered(true);
-    if (audioRef.current && audioAvailable) {
-      audioRef.current
+    const audio = audioRef.current;
+    if (audio) {
+      audio
         .play()
-        .then(() => setIsPlaying(true))
+        .then(() => {
+          setAudioAvailable(true);
+          setIsPlaying(true);
+        })
         .catch(() => setIsPlaying(false));
     }
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [audioAvailable]);
+  }, []);
 
   const toggleMusic = useCallback(() => {
     const audio = audioRef.current;
-    if (!audio || !audioAvailable) return;
+    if (!audio) return;
 
     if (isPlaying) {
       audio.pause();
@@ -65,10 +70,13 @@ export function App() {
     } else {
       audio
         .play()
-        .then(() => setIsPlaying(true))
+        .then(() => {
+          setAudioAvailable(true);
+          setIsPlaying(true);
+        })
         .catch(() => setIsPlaying(false));
     }
-  }, [audioAvailable, isPlaying]);
+  }, [isPlaying]);
 
   return (
     <MotionConfig reducedMotion="user">
